@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Globalization;
 
 // Splits videos into HLS segments (.ts) plus an .m3u8 playlist.
-// Also extracts the first frame of each segment as a JPEG image.
 
 const int DefaultSegmentSeconds = 5;
 
@@ -224,82 +223,12 @@ bool SplitVideo(
         .ToList();
 
     Console.WriteLine();
-    Console.WriteLine($"Created {tsFiles.Count} TS segments.");
-
-    // Extract first frame from each segment into JPEG files.
-    string imageDir = Path.Combine(outputDir, "images");
-    Directory.CreateDirectory(imageDir);
-
-    int imageSuccess = 0;
-    int imageFailed = 0;
-
-    Console.WriteLine("Extracting JPEG images...");
-
-    foreach (string tsFile in tsFiles)
-    {
-        string jpgPath = Path.Combine(
-            imageDir,
-            Path.GetFileNameWithoutExtension(tsFile) + ".jpg"
-        );
-
-        if (ConvertTsToJpg(tsFile, jpgPath))
-        {
-            imageSuccess++;
-        }
-        else
-        {
-            imageFailed++;
-            Console.WriteLine(
-                $"Failed: {Path.GetFileName(tsFile)}");
-        }
-    }
-
-    Console.WriteLine();
     Console.WriteLine("========== RESULT ==========");
     Console.WriteLine($"TS segments: {tsFiles.Count}");
-    Console.WriteLine($"JPG created: {imageSuccess}");
-    Console.WriteLine($"JPG failed:  {imageFailed}");
     Console.WriteLine($"Playlist:    {playlistPath}");
-    Console.WriteLine($"Images:      {imageDir}");
     Console.WriteLine($"Elapsed:     {stopwatch.Elapsed.TotalSeconds:F1}s");
 
-    return imageFailed == 0;
-}
-
-// Extract the first video frame of a TS segment as JPEG.
-bool ConvertTsToJpg(string tsPath, string outputPath)
-{
-    var startInfo = new ProcessStartInfo("ffmpeg")
-    {
-        UseShellExecute = false
-    };
-
-    string[] arguments =
-    [
-        "-hide_banner",
-        "-loglevel", "error",
-        "-y",
-        "-i", tsPath,
-        "-frames:v", "1",
-        "-q:v", "2",
-        outputPath
-    ];
-
-    foreach (var arg in arguments)
-        startInfo.ArgumentList.Add(arg);
-
-    try
-    {
-        using var process = Process.Start(startInfo)!;
-        process.WaitForExit();
-
-        return process.ExitCode == 0 &&
-               File.Exists(outputPath);
-    }
-    catch
-    {
-        return false;
-    }
+    return true;
 }
 
 // Deletes the shared "output" folder before a fresh run, so leftovers from a

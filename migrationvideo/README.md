@@ -1,7 +1,7 @@
 # migrationvideo
 
 Splits a video into HLS segments (`.ts`, 5 seconds each by default) plus an `index.m3u8` playlist,
-and extracts a JPEG thumbnail (first frame) from each segment, using `ffmpeg`.
+using `ffmpeg`.
 
 ## Requirements
 
@@ -42,8 +42,4 @@ output/DG/
   segment_0000.ts
   segment_0001.ts
   ...
-  images/
-    segment_0000.jpg
-    segment_0001.jpg
-    ...
 ```
