@@ -15,7 +15,7 @@ Each tool does one job: read some input (Excel, JSON, CSV, text...), transform i
 | Tool | Location | Purpose |
 |------|----------|---------|
 | QuizExcelConverter | repo root (`Program.cs`, `QuizExcelConverter.csproj`) | Reads a quiz Excel file and generates INSERT scripts for the WordPress "Quiz Maker" plugin tables (`snnj_aysquiz_questions`, `snnj_aysquiz_answers`, `snnj_aysquiz_quizes`), grouping questions into packs of 20. Uses `quiz_options.json` as the quiz `options` column. |
-| migrationvideo | `migrationvideo/` | Video migration tool (work in progress, requirements not defined yet). |
+| migrationvideo | `migrationvideo/` | Video migration tool (work in progress). Currently splits a video into 5s HLS `.ts` segments + `.m3u8` playlist via `ffmpeg`. |
 
 ### QuizExcelConverter notes
 - Excel layout (no header row): `A` index, `B` question, `C–F` answers A–D, `G` explanation, `H` correct letter, `I` category id.

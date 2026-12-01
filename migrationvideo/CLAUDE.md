@@ -5,12 +5,21 @@ in addition to the repository-level `CLAUDE.md` (language, git, and general conv
 
 ## Status
 
-Work in progress — the tool's purpose and requirements are not defined yet. Do not implement
-migration logic until the user describes the task.
+Step 1 done: split a video into HLS segments (`.ts`, 5s each) + `index.m3u8` playlist.
+Further migration steps will be defined by the user — do not add them ahead of time.
+
+## How it works
+
+- `Program.cs` is a thin wrapper around `ffmpeg` (must be on `PATH`; invoked via `ProcessStartInfo.ArgumentList`).
+- Default mode re-encodes (libx264 + AAC) with `-force_key_frames expr:gte(t,n_forced*N)` so segments are
+  exactly N seconds. `--copy` mode skips re-encoding, but segment boundaries then follow source keyframes.
+- Output goes to `output/<video-name>/` (git-ignored). The tool refuses to write into a non-empty directory.
+- Run: `dotnet run -- DG.mp4` from this folder. See `README.md` for all options.
 
 ## Contents
 
-- `migrationvideo.csproj`, `Program.cs` — .NET 8 console project (currently a placeholder).
+- `migrationvideo.csproj`, `Program.cs` — .NET 8 console project (HLS splitter).
+- `output/` — generated HLS output, git-ignored.
 - `README.md` — tool documentation.
 - `DG.mp4` — sample video used as input data for this task.
 

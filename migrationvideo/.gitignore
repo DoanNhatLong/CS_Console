@@ -11,3 +11,6 @@
 /*.mpg
 /*.mpeg
 /*.ts
+
+# Generated HLS output
+/output/
