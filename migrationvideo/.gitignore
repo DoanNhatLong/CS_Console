@@ -1,0 +1,13 @@
+# Video files placed directly in this folder are working data, not source.
+# Leading "/" limits these patterns to this folder only (not its subfolders).
+/*.mp4
+/*.mkv
+/*.mov
+/*.avi
+/*.wmv
+/*.flv
+/*.webm
+/*.m4v
+/*.mpg
+/*.mpeg
+/*.ts

@@ -33,7 +33,12 @@ When adding a new tool, put it in its own folder instead of the repo root:
   <ToolName>.csproj     # or main.py + requirements.txt for Python tools
   Program.cs
   README.md             # what it does, input format, how to run
+  CLAUDE.md             # task-specific rules for this tool (read it before working in the folder)
+  .gitignore            # optional, for tool-specific data files
 ```
+
+Each tool folder has its own `CLAUDE.md` with the rules for that task. When working inside a tool
+folder, follow that file in addition to this one.
 
 (The existing QuizExcelConverter lives at the root for historical reasons; move it into its own folder
 only when asked.) Because the root `QuizExcelConverter.csproj` globs every `*.cs` below it, each new
