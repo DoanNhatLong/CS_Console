@@ -11,39 +11,39 @@ class Program
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-        // --- CẤU HÌNH THAM SỐ CHO FILE SK.xlsx ---
-        string filePath = @"D:\0 WordPress\SK.xlsx"; // Đường dẫn tới file SK.xlsx của bạn
+        // --- RUN PARAMETERS FOR SK.xlsx ---
+        string filePath = @"D:\0 WordPress\SK.xlsx"; // Path to the source Excel file
         string jsonOptionsPath = "quiz_options.json";
 
         if (!File.Exists(filePath))
         {
-            Console.WriteLine($"[Lỗi] Không tìm thấy file Excel tại: {filePath}");
+            Console.WriteLine($"[Error] Excel file not found: {filePath}");
             return;
         }
 
         if (!File.Exists(jsonOptionsPath))
         {
-            Console.WriteLine($"[Lỗi] Không tìm thấy file cấu hình '{jsonOptionsPath}' trong thư mục project!");
+            Console.WriteLine($"[Error] Config file '{jsonOptionsPath}' not found in the working directory!");
             return;
         }
 
         string quizOptionsJson = File.ReadAllText(jsonOptionsPath, Encoding.UTF8);
 
         string prefixTitle = "SKK5"; 
-        int startingQuestionId = 18803; // ID câu hỏi bắt đầu theo yêu cầu
+        int startingQuestionId = 18803; // First question ID to assign
         int currentQuestionId = startingQuestionId;
 
         int authorId = 5;
-        int quizCategoryId = 36; // Mã danh mục mới
-        
-        // Tên pack theo yêu cầu mới
+        int quizCategoryId = 36; // Quiz category ID
+
+        // Title prefix for generated quiz packs
         string quizTitlePrefix = "Saskatchewan Knowledge - Pack";
 
         List<string> questionSqls = new List<string>();
         List<string> answerSqls = new List<string>();
         List<int> allQuestionIds = new List<int>();
 
-        Console.WriteLine($"Đang đọc file '{filePath}' (ID bắt đầu từ {startingQuestionId}, gom nhóm 20 câu/pack)...");
+        Console.WriteLine($"Reading '{filePath}' (starting ID {startingQuestionId}, 20 questions per pack)...");
 
         using (var stream = File.Open(filePath, FileMode.Open, FileAccess.Read))
         {
@@ -80,12 +80,12 @@ class Program
 
                     string questionTitle = $"{prefixTitle}{stt.ToString("D4")}";
 
-                    // 1. Sinh câu lệnh SQL cho bảng questions
+                    // 1. Build the INSERT statement for the questions table
                     string qSql = $"INSERT INTO `snnj_aysquiz_questions` (`id`, `author_id`, `category_id`, `question`, `question_title`, `question_image`, `wrong_answer_text`, `right_answer_text`, `question_hint`, `explanation`, `type`, `published`, `create_date`, `not_influence_to_score`, `weight`, `options`, `user_explanation`) VALUES " +
                                   $"({currentQuestionId}, {authorId}, {categoryIdStr}, '{EscapeSql(questionText)}', '{questionTitle}', NULL, NULL, NULL, NULL, '{EscapeSql(explanation)}', 'radio', 1, NULL, NULL, 1, NULL, NULL);";
                     questionSqls.Add(qSql);
 
-                    // 2. Sinh câu lệnh SQL cho bảng answers
+                    // 2. Build the INSERT statements for the answers table
                     for (int j = 0; j < answers.Count; j++)
                     {
                         char currentLetter = (char)('A' + j);
@@ -103,7 +103,7 @@ class Program
             }
         }
 
-        // 3. Tự động gom nhóm thành các Pack (mỗi pack tối đa 20 câu)
+        // 3. Group questions into quiz packs (up to 20 questions per pack)
         List<string> quizSqls = new List<string>();
         int packSize = 20; 
         int totalPacks = (int)Math.Ceiling((double)allQuestionIds.Count / packSize);
@@ -120,15 +120,15 @@ class Program
             quizSqls.Add(quizSql);
         }
 
-        // Ghi ra 3 file SQL mới
+        // Write the three SQL output files
         File.WriteAllLines("questions.sql", questionSqls, Encoding.UTF8);
         File.WriteAllLines("answers.sql", answerSqls, Encoding.UTF8);
         File.WriteAllLines("quizes.sql", quizSqls, Encoding.UTF8);
 
-        Console.WriteLine($"[Thành công!] Đã xuất ra 3 file SQL từ file SK.xlsx:");
-        Console.WriteLine($" - questions.sql ({questionSqls.Count} câu hỏi, ID từ {startingQuestionId})");
-        Console.WriteLine($" - answers.sql ({answerSqls.Count} đáp án)");
-        Console.WriteLine($" - quizes.sql ({quizSqls.Count} quiz pack, mỗi pack tối đa 20 câu)");
+        Console.WriteLine($"[Success] Generated 3 SQL files from SK.xlsx:");
+        Console.WriteLine($" - questions.sql ({questionSqls.Count} questions, starting at ID {startingQuestionId})");
+        Console.WriteLine($" - answers.sql ({answerSqls.Count} answers)");
+        Console.WriteLine($" - quizes.sql ({quizSqls.Count} quiz packs, up to 20 questions each)");
     }
 
     static string EscapeSql(string input)
