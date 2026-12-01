@@ -8,7 +8,16 @@ using `ffmpeg`.
 - .NET 8 SDK
 - `ffmpeg` on `PATH`
 
-## Usage
+## Double-click usage (exe)
+
+1. Build the exe once: `dotnet publish -c Release -o .` (creates `migrationvideo.exe` in this folder).
+2. Put videos next to `migrationvideo.exe` and double-click it.
+3. Every video in that folder is split into `output/<video-name>/`. Videos that already have output
+   are skipped (delete their output folder to re-process). Press any key to close the window.
+
+The exe is framework-dependent (~170 KB) and needs the .NET 8 runtime installed.
+
+## Command-line usage
 
 ```bash
 dotnet run -- <input-video> [--out <dir>] [--segment <seconds>] [--copy]

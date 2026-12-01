@@ -14,7 +14,13 @@ Further migration steps will be defined by the user — do not add them ahead of
 - Default mode re-encodes (libx264 + AAC) with `-force_key_frames expr:gte(t,n_forced*N)` so segments are
   exactly N seconds. `--copy` mode skips re-encoding, but segment boundaries then follow source keyframes.
 - Output goes to `output/<video-name>/` (git-ignored). The tool refuses to write into a non-empty directory.
-- Run: `dotnet run -- DG.mp4` from this folder. See `README.md` for all options.
+- Two modes:
+  - **No arguments (double-click the exe):** processes every video in the exe's folder
+    (`AppContext.BaseDirectory`), skips videos whose output folder already has files, waits for a key at the end.
+  - **With arguments:** `dotnet run -- DG.mp4 [--out ..] [--segment ..] [--copy]` for a single video.
+- Build the exe: `dotnet publish -c Release -o .` — Release config in the csproj produces a single-file,
+  framework-dependent `migrationvideo.exe` (win-x64) in this folder. The exe is git-ignored.
+- After changing `Program.cs`, re-publish so the exe stays in sync.
 
 ## Contents
 

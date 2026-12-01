@@ -14,3 +14,6 @@
 
 # Generated HLS output
 /output/
+
+# Published executable
+/*.exe
