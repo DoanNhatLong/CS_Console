@@ -47,6 +47,12 @@ only when asked.)
 - When generating SQL, always escape string values; never build SQL from unescaped input.
 - Generated output files (`*.sql`, exports) are artifacts — don't edit them by hand; regenerate instead.
 
+## Git
+
+- The user always commits manually. Never run `git commit`, `git push`, or other history-changing commands.
+- Read-only git commands (`git status`, `git diff`, `git log`) are fine.
+- Do not ask whether to commit, and do not offer to commit at the end of a task.
+
 ## Commands
 
 ```bash
