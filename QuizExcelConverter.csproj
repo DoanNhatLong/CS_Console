@@ -7,6 +7,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Other tools live in their own subfolders with their own projects; keep them out of this build. -->
+  <ItemGroup>
+    <Compile Remove="migrationvideo/**" />
+    <None Remove="migrationvideo/**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.9.0" />

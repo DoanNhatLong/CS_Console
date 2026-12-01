@@ -15,6 +15,7 @@ Each tool does one job: read some input (Excel, JSON, CSV, text...), transform i
 | Tool | Location | Purpose |
 |------|----------|---------|
 | QuizExcelConverter | repo root (`Program.cs`, `QuizExcelConverter.csproj`) | Reads a quiz Excel file and generates INSERT scripts for the WordPress "Quiz Maker" plugin tables (`snnj_aysquiz_questions`, `snnj_aysquiz_answers`, `snnj_aysquiz_quizes`), grouping questions into packs of 20. Uses `quiz_options.json` as the quiz `options` column. |
+| migrationvideo | `migrationvideo/` | Video migration tool (work in progress, requirements not defined yet). |
 
 ### QuizExcelConverter notes
 - Excel layout (no header row): `A` index, `B` question, `C–F` answers A–D, `G` explanation, `H` correct letter, `I` category id.
@@ -35,7 +36,8 @@ When adding a new tool, put it in its own folder instead of the repo root:
 ```
 
 (The existing QuizExcelConverter lives at the root for historical reasons; move it into its own folder
-only when asked.)
+only when asked.) Because the root `QuizExcelConverter.csproj` globs every `*.cs` below it, each new
+C# tool folder must be added to its `<Compile Remove="..." />` / `<None Remove="..." />` list.
 
 ## Conventions
 
