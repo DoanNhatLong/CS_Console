@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 
 // Splits videos into HLS segments (.ts) plus an .m3u8 playlist.
+// Also creates modified copies of TS files with custom prefix bytes.
 
 const int DefaultSegmentSeconds = 5;
 
@@ -217,25 +218,86 @@ bool SplitVideo(
         return false;
     }
 
-    // Count generated TS segments.
+    // Get generated TS segments.
     var tsFiles = Directory.GetFiles(outputDir, "*.ts")
         .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
         .ToList();
 
     Console.WriteLine();
-    Console.WriteLine("========== RESULT ==========");
-    Console.WriteLine($"TS segments: {tsFiles.Count}");
-    Console.WriteLine($"Playlist:    {playlistPath}");
-    Console.WriteLine($"Elapsed:     {stopwatch.Elapsed.TotalSeconds:F1}s");
+    Console.WriteLine($"Created {tsFiles.Count} TS segments.");
 
-    return true;
+    // Create modified copies with prefix bytes.
+    string modifiedDir = Path.Combine(outputDir, "modified");
+    Directory.CreateDirectory(modifiedDir);
+
+    byte[] prefix = [0x00, 0x01, 0x02];
+
+    int modifiedSuccess = 0;
+    int modifiedFailed = 0;
+
+    Console.WriteLine();
+    Console.WriteLine("Adding prefix bytes to TS files...");
+
+    foreach (string tsFile in tsFiles)
+    {
+        string outputPath = Path.Combine(
+            modifiedDir,
+            Path.GetFileName(tsFile));
+
+        try
+        {
+            PrependBytes(tsFile, outputPath, prefix);
+            modifiedSuccess++;
+
+            Console.WriteLine(
+                $"Modified: {Path.GetFileName(tsFile)}");
+        }
+        catch (Exception ex)
+        {
+            modifiedFailed++;
+
+            Console.WriteLine(
+                $"Failed: {Path.GetFileName(tsFile)} - {ex.Message}");
+        }
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("========== RESULT ==========");
+    Console.WriteLine($"TS segments:       {tsFiles.Count}");
+    Console.WriteLine($"Modified success:  {modifiedSuccess}");
+    Console.WriteLine($"Modified failed:   {modifiedFailed}");
+    Console.WriteLine($"Playlist:          {playlistPath}");
+    Console.WriteLine($"Modified files:    {modifiedDir}");
+    Console.WriteLine($"Elapsed:           {stopwatch.Elapsed.TotalSeconds:F1}s");
+
+    return modifiedFailed == 0;
 }
 
-// Deletes the shared "output" folder before a fresh run, so leftovers from a
-// previous video never mix with the new one.
+// Creates a new file with prefix bytes followed by the original data.
+static void PrependBytes(
+    string inputPath,
+    string outputPath,
+    byte[] prefix)
+{
+    using var input = new FileStream(
+        inputPath,
+        FileMode.Open,
+        FileAccess.Read);
+
+    using var output = new FileStream(
+        outputPath,
+        FileMode.Create,
+        FileAccess.Write);
+
+    output.Write(prefix, 0, prefix.Length);
+    input.CopyTo(output);
+}
+
+// Deletes the shared output folder before a fresh folder-mode run.
 static void ResetOutputRoot(string folder)
 {
-    string outputRoot = Path.Combine(Path.GetFullPath(folder), "output");
+    string outputRoot = Path.Combine(
+        Path.GetFullPath(folder), "output");
 
     if (!Directory.Exists(outputRoot))
         return;
@@ -274,8 +336,7 @@ static void WaitForKey()
 static void PrintUsage()
 {
     Console.WriteLine("Usage:");
-    Console.WriteLine(
-        "  migrationvideo");
+    Console.WriteLine("  migrationvideo");
 
     Console.WriteLine(
         "  migrationvideo <input-video> [--out <dir>] [--segment <seconds>] [--copy]");
