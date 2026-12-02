@@ -11,6 +11,8 @@
   <ItemGroup>
     <Compile Remove="migrationvideo/**" />
     <None Remove="migrationvideo/**" />
+    <Compile Remove="ChangeExtension/**" />
+    <None Remove="ChangeExtension/**" />
   </ItemGroup>
 
   <ItemGroup>
