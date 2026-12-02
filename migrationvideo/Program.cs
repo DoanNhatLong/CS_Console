@@ -230,7 +230,7 @@ bool SplitVideo(
     string modifiedDir = Path.Combine(outputDir, "modified");
     Directory.CreateDirectory(modifiedDir);
 
-    byte[] prefix = [0x00, 0x01, 0x02];
+    byte[] prefix = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46];
 
     int modifiedSuccess = 0;
     int modifiedFailed = 0;
