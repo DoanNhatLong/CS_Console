@@ -13,6 +13,8 @@
     <None Remove="migrationvideo/**" />
     <Compile Remove="ChangeExtension/**" />
     <None Remove="ChangeExtension/**" />
+    <Compile Remove="FileSniffer/**" />
+    <None Remove="FileSniffer/**" />
   </ItemGroup>
 
   <ItemGroup>

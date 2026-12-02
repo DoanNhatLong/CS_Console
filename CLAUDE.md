@@ -48,6 +48,11 @@
 - Do not repeatedly summarize the user's requirements before executing them.
 - Report what was changed and whether the implementation was verified.
 
+### 7. Token Estimate Before Execution
+- Before starting a task, estimate its token usage.
+- If the estimate exceeds 10k tokens, tell the user the estimate and wait for approval before running it.
+- If the estimate is 10k tokens or less, proceed without asking.
+
 **Core Rule: The user decides. Claude executes. Analysis and recommendations happen only when explicitly requested.**
 
 ---
