@@ -12,3 +12,11 @@ dotnet run --project ChangeExtension
 2. Enter the new extension (with or without the leading dot).
 
 Files whose target name already exists are skipped. A summary is printed at the end.
+
+## Build the exe
+
+```
+dotnet publish ChangeExtension -c Release -o ChangeExtension
+```
+
+Produces `ChangeExtension/ChangeExtension.exe`; double-click it to run.
