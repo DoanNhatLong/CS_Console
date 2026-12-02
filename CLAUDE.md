@@ -49,9 +49,14 @@
 - Report what was changed and whether the implementation was verified.
 
 ### 7. Token Estimate Before Execution
-- Before starting a task, estimate its token usage.
-- If the estimate exceeds 10k tokens, tell the user the estimate and wait for approval before running it.
-- If the estimate is 10k tokens or less, proceed without asking.
+- MANDATORY, applies to every request, before the first tool call (read, edit, write, build, run, search, agent).
+- Step 1: estimate total token usage for the whole request (thinking + tool calls + tool output + code written + replies).
+- Step 2: if the estimate exceeds 10k tokens, STOP. Reply only with: the estimated number, a one-line scope of the work, and a request for approval. Make NO tool calls until the user approves in a new message.
+- Step 3: if the estimate is 10k tokens or less, proceed without asking.
+- When unsure whether it exceeds 10k, treat it as exceeding.
+- Writing or rewriting a code file of more than ~100 lines, or any multi-step build/run/test cycle, counts as exceeding 10k.
+- This rule has priority over Execution Mode: "do not ask for confirmation" in section 2 does not apply to it.
+- Approval covers only the request it was given for. Follow-up changes need a new estimate.
 
 **Core Rule: The user decides. Claude executes. Analysis and recommendations happen only when explicitly requested.**
 
