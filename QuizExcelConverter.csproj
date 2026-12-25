@@ -16,7 +16,11 @@
     <Compile Remove="FileSniffer/**" />
     <None Remove="FileSniffer/**" />
     <Compile Remove="recovervideo/**" />
+    <Compile Remove="txttopdf/**" />
+    <None Remove="txttopdf/**" />
     <None Remove="recovervideo/**" />
+    <Compile Remove="youtube/**" />
+    <None Remove="youtube/**" />
   </ItemGroup>
 
   <ItemGroup>
