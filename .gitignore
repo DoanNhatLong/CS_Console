@@ -19,3 +19,6 @@ Thumbs.db
 
 # Local credentials (never commit)
 .env.xuongx
+
+# Local reports
+session-report.md
